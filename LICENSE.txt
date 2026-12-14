@@ -1,0 +1,16 @@
+﻿ひらぷ（ひらくプレゼンテーション）
+Copyright (c) 2026 江上直樹
+
+この作品は、クリエイティブ・コモンズ 表示 - 非営利 4.0 国際 ライセンス（CC BY-NC 4.0）の下に提供されています。
+・表示：作者名（江上直樹）とライセンスを示してください。改変したときは、改変したことを示してください。
+・非営利：営利目的では利用できません。
+ライセンスの概要：https://creativecommons.org/licenses/by-nc/4.0/deed.ja
+ライセンスの条文：https://creativecommons.org/licenses/by-nc/4.0/legalcode
+
+ただし、THIRD-PARTY-NOTICES.txt に挙げたプログラム（JSZip、QRコード生成プログラム、PDF.js）は、それぞれのライセンスに従います。
+このアプリは無保証です。利用によって生じたいかなる損害についても、作者は責任を負いません。
+
+----------------------------------------------------------------
+This work is licensed under the Creative Commons Attribution-NonCommercial 4.0 International License (CC BY-NC 4.0).
+To view a copy of this license, visit https://creativecommons.org/licenses/by-nc/4.0/
+Third-party components listed in THIRD-PARTY-NOTICES.txt are licensed under their own licenses.

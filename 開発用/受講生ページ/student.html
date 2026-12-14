@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2F5597">
+<title>チャットルームに参加</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='5' width='28' height='20' rx='3' fill='%232F5597'/%3E%3Crect x='6' y='9' width='12' height='4' fill='%23fff'/%3E%3Crect x='6' y='15' width='9' height='4' fill='none' stroke='%23F4B183' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+/*@@SLIDE_CSS@@*/
+/*@@STUDENT_CSS@@*/
+</style>
+</head>
+<body>
+<div id="srLive" class="sr-only" role="status" aria-live="polite"></div>
+<div id="netBanner"></div>
+<div id="vLoad" class="view on center">
+  <div class="spin" id="loadSpin"></div>
+  <p id="loadMsg">接続しています…</p>
+</div>
+
+<div id="vRoom" class="view center">
+  <div class="card">
+    <h1>チャットルームに参加</h1>
+    <label for="inRoom">部屋番号（4けた）</label>
+    <input id="inRoom" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="例：1234">
+    <p class="err" id="errRoom"></p>
+    <button class="primary" id="btnRoom" type="button">次へ</button>
+    <p class="small">スクリーンに出ているQRコードを読み取ると、部屋番号を入れずに参加できます。</p>
+    <p class="ver"></p>
+  </div>
+</div>
+
+<div id="vJoin" class="view center">
+  <div class="card">
+    <div class="joinroom" id="joinRoom" style="display:none"><span class="lb">部屋番号</span><b id="joinRoomNo"></b><span class="ok">✓ 入力ずみ</span></div>
+    <h1 id="joinTitle">チャットルームに参加</h1>
+    <div id="fSid">
+      <label for="inSid" id="lbSid">学籍番号</label>
+      <input id="inSid" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="16" placeholder="半角英数字（例：a1234567）">
+    </div>
+    <div id="fNick">
+      <label for="inNick">ニックネーム（画面に表示される名前）</label>
+      <input id="inNick" autocomplete="off" maxlength="16" placeholder="16文字まで">
+    </div>
+    <div id="fPw" style="display:none">
+      <label for="inPw">パスワード</label>
+      <input id="inPw" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="16" placeholder="報告者から聞いたパスワード">
+    </div>
+    <p class="small" id="joinNote">学籍番号はホストだけが確認できます。ほかの参加者やスクリーンには、ニックネームだけが表示されます。</p>
+    <p class="err" id="errJoin"></p>
+    <p class="wait" id="joinWait" style="display:none"></p>
+    <button class="primary" id="btnJoin" type="button">参加する</button>
+    <button class="ghost" id="btnBack" type="button" style="display:none">もどる</button>
+    <p class="ver"></p>
+  </div>
+</div>
+
+<div id="vMain" class="view">
+  <header class="top">
+    <span class="ttl" id="mTitle"></span>
+    <button id="btnSlides" type="button" title="スライドを隠すと、通信量を減らしてチャットを大きく表示できます">スライドを隠す</button>
+    <button id="btnMe" type="button" title="ニックネームの変更">👤</button>
+  </header>
+  <div class="cols">
+    <div class="left">
+      <div id="slideArea" class="empty">
+        <div id="slideBox"></div>
+        <div class="waiting">発表者がスライドを映すと、ここに表示されます</div>
+        <div class="zoomhint" aria-hidden="true">2本の指で拡大／タップで全画面</div>
+      </div>
+      <div id="ctrlBar">
+        <div id="navBar">
+          <button id="btnPrev" class="nb" type="button" title="前のスライド"><span class="e" aria-hidden="true">◀</span><span class="l">戻る</span></button>
+          <button id="btnSync" class="nb sync" type="button" title="発表者が映しているスライドにもどる"><span class="e" aria-hidden="true">⟳</span><span class="l">同期</span></button>
+          <button id="btnNext" class="nb" type="button" title="次のスライド"><span class="e" aria-hidden="true">▶</span><span class="l">進む</span></button>
+        </div>
+        <div id="reactBar"></div>
+      </div>
+    </div>
+    <div class="right">
+      <div id="revNote"></div>
+      <div id="qzBar" style="display:none"></div>
+      <div id="chatList"><div id="chatEmpty" class="empty-msg">ここにみんなのコメントが表示されます</div></div>
+      <form id="chatForm" autocomplete="off">
+        <input id="inChat" maxlength="140" enterkeyhint="send" placeholder="コメントを書く（140字まで）">
+        <button id="btnSend" type="submit">送信</button>
+      </form>
+    </div>
+  </div>
+  <div id="note"></div>
+  <div id="vQuiz" class="qz">
+    <div class="qz-top"><span class="qz-badge" id="qzBadge"></span><span class="qz-title" id="qzTitle" tabindex="-1"></span><button id="qzClose" type="button" title="クイズを終わらせて、スライドとチャットの画面にもどる（次は初めからになります）">クイズをやめる</button></div>
+    <div class="qz-main" id="qzMain"></div>
+  </div>
+</div>
+
+<div id="vEnd" class="view center">
+  <div class="card">
+    <h1>この報告は終わりました</h1>
+    <p>おつかれさまでした。</p>
+  </div>
+</div>
+
+<script>
+/*@@SCRIPTS@@*/
+</script>
+</body>
+</html>

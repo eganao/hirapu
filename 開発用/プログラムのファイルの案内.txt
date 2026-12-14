@@ -1,0 +1,74 @@
+﻿プログラムのファイルの案内（アプリを直す人のために）
+
+ひらぷは、ブラウザーで動く画面（app/）と、パソコンで保存を受け持つ小さなサーバー（app/server.ps1）でできています。
+
+■ 起動
+  ひらぷ.exe            起動用のプログラム。server.ps1 を窓を出さずに動かし、Edge か Chrome の「アプリ」の窓で画面を開く。
+                        アプリの窓をすべて閉じると、サーバーも止める（元のファイル：開発用/ひらぷの起動とインストーラー/Launcher.cs）
+  app/ひらぷを起動（予備）.bat   予備の起動方法（黒い窓の PowerShell で server.ps1 を動かし、ふだんのブラウザで開く）
+  app/server.ps1        保存用の小さなサーバー（パソコンの中だけで動く。-NoBrowser を付けるとブラウザを開かない）
+  app/img/              ひらぷのアイコン（hirapu.ico と同じ絵）
+  インストーラー（hirapu-<版>-setup.exe）の元のファイルは 開発用/ひらぷの起動とインストーラー/Setup.cs
+
+画面のプログラムは、役割ごとにファイルを分けてあります。app/index.html は、下の順にファイルを読み込みます。
+
+■ 共通の土台
+  js/core.js            データの形・既定値・計算（ページ番号、目次、穴埋めの番号、アニメーションの順番など）。受講生ページでも使う
+  js/render.js          スライドを描く（編集・発表・印刷・受講生ページで共通）
+  js/api.js             保存用サーバー（server.ps1）とのやりとり
+  js/ui.js              画面の部品（ダイアログ、通知、数字の欄など）
+
+■ 発表（全画面表示）
+  js/present.js         （1）次へ・前へ、左下のボタン、スライド一覧、キー操作。書き出したHTMLを開いたときの起動
+  js/present-tools.js   （2）マウスカーソルと時刻の表示、その設定の画面
+  js/present-subtitle.js（3）字幕（音声入力）と、その設定の画面
+  ※ この3つは、書き出したHTMLの中にも入ります（js/export.js の EXPORT_JS）。
+
+■ 編集画面
+  js/editor.js          （1）開く・閉じる・保存、元に戻す・やり直し、全体の描画、左のスライド一覧
+  js/editor-canvas.js   （2）キャンバス（編集中のスライド）、要素の追加・削除・整列、発表を始める
+  js/editor-table.js    （3）表（列・行の幅、列・行・セルの選択）
+  js/editor-fields.js   （4）表紙・中表紙・見出し・ページ番号を、スライドの上で直接直す
+  js/editor-text.js     （5）文字の編集（枠の中の文字・表のセル・貼り付け・穴埋め）
+  js/editor-panel.js    （6）上の書式バーと、右側の設定パネル
+  js/editor-events.js   （7）マウス・キーボードの操作の登録（最後に読み込む）
+  js/dialogs.js         デザイン・箇条書き・表・使い方などのダイアログ
+
+■ 書き出し・取り込み
+  js/export.js          HTMLの書き出しと、PDF（印刷）
+  js/pptx-export.js     PowerPoint（.pptx）への書き出し
+  js/pptx-import.js     PowerPoint（.pptx）の取り込み
+  js/pdf-import.js      PDF の取り込み（PDF.js は lib/pdfjs/。使うときにはじめて読み込む）
+
+■ 受講生とつなぐ・クイズ（Firebase を使う）
+  js/firebase-config.js Firebase の設定
+  js/fb.js              Firebase の読み込み（受講生ページでも使う）
+  js/live.js            （1）設定・ログイン・部屋（授業）・復習用の公開・記録の出力（CSV）
+  js/live-present.js    （2）発表中：スライドを受講生に送り、チャット・リアクション・QRコードを表示する
+  js/live-dialog.js     （3）「受講生とつなぐ」の画面
+  js/quiz.js            （1）穴埋めの取り出し、受け付けの開始・締め切りと採点、記録の行
+  js/quiz-edit.js       （2）編集画面：右のパネルと「問題の編集」ダイアログ
+  js/quiz-present.js    （3）発表中：クイズのスライドの上の表示、ランキング、左下の「🎯」の一覧
+  js/quizplay.js        書き出したHTMLの中で、クイズを自分で解く
+
+■ 一覧画面と起動
+  js/main.js            教材の一覧、新しく作る・開く・名前を変える、起動（最後に読み込む）。アプリの名前と版（SA.APP_VERSION）もここ
+
+■ 見た目（css/）
+  slide.css（スライド。受講生ページでも使う）・app.css（編集画面）・present.css（発表）・quizplay.css（書き出したHTMLのクイズ）
+
+■ 受講生ページ（開発用/受講生ページ/）
+  student.html・student.css
+  student.js            （1）入室・授業の画面・復習・スライドの表示と拡大・チャット・リアクション
+  student-quiz.js       （2）クイズ・問題演習（4択クイズ・穴埋め・記述・投票）
+  ※ 「受講生ページを組み立てる.py」で、core.js・render.js・fb.js などといっしょに1つの index.html にまとめます。
+
+■ 分けたファイルどうしのつながり
+  ・それぞれのファイルは (function () { ... })(); で囲み、ほかのファイルと名前がぶつからないようにしています。
+  ・ほかの画面から使う関数は、これまでどおり SA.editor（E）・SA.live（L）・SA.quiz（Q）などに入っています。
+  ・同じ画面の中でファイルをまたいで使う関数は、次の入れ物に入れ、ファイルの最後で登録しています。
+      編集画面 EI（SA.editor.internal）・発表 PI（SA.presentParts）・受講生とつなぐ LI（SA.live.internal）
+      クイズ QI（SA.quiz.internal）・受講生ページ SI（SA.studentParts）
+    たとえば editor-text.js の中の EI.renderProps() は、editor-panel.js の renderProps のことです。
+  ・ファイルを増やしたり名前を変えたりしたときは、app/index.html の読み込み（と、発表のファイルなら js/export.js の EXPORT_JS、
+    受講生ページのファイルなら「受講生ページを組み立てる.py」と「公開版を作る.py」）も直してください。

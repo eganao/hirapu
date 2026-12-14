@@ -1,0 +1,147 @@
+/* スライド本体の見た目（編集・発表・書き出しで共通） */
+.sa-slide{position:relative;width:1280px;height:720px;overflow:hidden;font-family:var(--font);color:var(--text);background:#fff;transform-origin:0 0;-webkit-print-color-adjust:exact;print-color-adjust:exact;line-height:1.4;}
+.sa-slide *{box-sizing:border-box;}
+.sa-frame,.sa-frame-top,.sa-els{position:absolute;left:0;top:0;width:1280px;height:720px;}
+.sa-els{pointer-events:none;}
+.sa-el{pointer-events:auto;}
+.sa-slide.m-edit .sa-frame-top [data-field]{pointer-events:auto;}
+.sa-slide.m-edit [data-field]{cursor:text;}
+.sa-slide.m-edit [data-field="pagenum"]{cursor:move;}
+.sa-slide.m-edit [data-field]:hover{outline:1.5px dashed rgba(26,115,232,.75);outline-offset:3px;}
+.sa-slide.m-edit [data-field][contenteditable],.sa-slide.m-edit [data-field] [contenteditable]{outline:2px solid #F4B183;outline-offset:3px;cursor:text;}
+.sa-ph{opacity:.45;}
+.sa-frame>div,.sa-frame-top>div{position:absolute;}
+.sa-frame-top{pointer-events:none;}
+
+/* 目次 */
+.sa-toc-top{display:flex;gap:4px;padding:5px 6px 0;align-items:stretch;}
+/* 上の目次：左揃え（デザインで「中央」も選べる）。今の章は、文字が入りきらなければ広げて全部見せる（ほかの章が縮む） */
+.sa-toc-top .sa-toc-item{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:flex-start;padding:0 10px;border-radius:6px 6px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.1;}
+.sa-toc-top.center .sa-toc-item{justify-content:center;}
+.sa-toc-top .sa-toc-item.on{min-width:max-content;}
+.sa-toc-top.flat{gap:2px;padding:0;}
+.sa-toc-top.flat .sa-toc-item{border-radius:0;}
+.sa-toc-side{display:flex;flex-direction:column;gap:6px;background:rgba(255,255,255,.12);padding:8px;border-radius:4px;}
+.sa-toc-side .sa-toc-item{display:flex;align-items:center;padding:0 10px;border-radius:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.1;}
+.sa-side-label{text-align:center;line-height:1.5;}
+.sa-side-label .sub{font-size:.85em;}
+
+/* 見出し */
+.sa-heading{display:flex;align-items:center;white-space:nowrap;overflow:hidden;line-height:1.15;}
+.sa-heading[style*="text-align:center"]{justify-content:center;}
+
+/* 中表紙の見出し */
+.sa-sec{line-height:1.25;}
+.sa-sec .t{white-space:pre-wrap;}
+.sa-tb a,.sa-cell a{color:#0563C1;text-decoration:underline;}
+.sa-sec-bars{padding:.35em 0 .3em 1.05em;border-bottom:3px solid var(--line);}
+.sa-sec-bars::before{content:"";position:absolute;left:0;top:0;bottom:-.25em;width:.2em;background:var(--bar);}
+.sa-sec-bars::after{content:"";position:absolute;left:.32em;top:0;bottom:-.25em;width:.07em;background:var(--bar);}
+.sa-sec-band{padding:.4em .7em;background:var(--bar);color:#fff!important;border-radius:6px;}
+.sa-sec-underline{padding-bottom:.2em;border-bottom:4px solid var(--line);}
+.sa-sec-plain{}
+.sa-sec-cross{padding:.05em 0 .12em .15em;}
+.sa-sec-cross::before{content:"";position:absolute;left:-.72em;top:50%;height:5.4em;margin-top:-2.75em;width:.23em;background:var(--bar);}
+.sa-sec-cross::after{content:"";position:absolute;left:-1.92em;right:0;top:calc(50% + 1.15em);height:3px;background:var(--line);}
+
+/* ページ番号・進み具合バー */
+.sa-pagenum{white-space:nowrap;line-height:1;font-variant-numeric:tabular-nums;}
+.sa-progress{overflow:hidden;}
+.sa-progress-fill{position:absolute;left:0;top:0;bottom:0;transition:width .4s ease;}
+
+/* 要素 */
+.sa-el{position:absolute;}
+.sa-tb{width:100%;height:100%;display:flex;flex-direction:column;overflow:visible;word-break:break-word;overflow-wrap:anywhere;line-break:strict;}
+.sa-tb.sa-va-middle{justify-content:center;}
+.sa-tb.sa-va-bottom{justify-content:flex-end;}
+/* 文字ボックスの上下の位置：枠が上下に細く、文字と余白が入りきらないときは「上」と同じ位置に並べる（safe）。
+   「中央」「下」で文字が「上」より上へずれたり、枠の上にはみ出したりしないようにするため。
+   図形の中の文字は今まで通り（はみ出すときも中央に置く）。safe が使えない古いブラウザーでは前の書き方のまま */
+.sa-text>.sa-tb.sa-va-middle{justify-content:safe center;}
+.sa-text>.sa-tb.sa-va-bottom{justify-content:safe flex-end;}
+.sa-tb>p,.sa-tb>div{margin:0;flex:0 0 auto;}
+.sa-tb p.lv0{position:relative;}
+.sa-image img{width:100%;height:100%;display:block;}
+/* パソコンの中の動画 */
+.sa-video{background:#000;}
+.sa-vid{position:absolute;inset:0;width:100%;height:100%;background:#000;object-fit:contain;display:block;}
+.sa-video-ph{position:absolute;inset:0;background:#1f2430;}
+.sa-video-play{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;background:rgba(0,0,0,.55);border:3px solid rgba(255,255,255,.9);pointer-events:none;}
+.sa-video-play::after{content:"";position:absolute;left:31px;top:21px;border-style:solid;border-width:18px 0 18px 30px;border-color:transparent transparent transparent #fff;}
+.sa-video-name{position:absolute;left:0;right:0;bottom:12px;text-align:center;color:#dfe5ef;font-size:20px;padding:0 10px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+.sa-table{width:100%;height:100%;border-collapse:collapse;table-layout:fixed;}
+.sa-table td{border:var(--tb-border);padding:var(--tb-pad);overflow:hidden;line-height:1.3;}
+.sa-table .sa-cell{min-height:1em;word-break:break-word;}
+.sa-table .sa-cell p{margin:0;}
+.sa-shape-svg{position:absolute;left:0;top:0;overflow:visible;}
+.sa-el.sa-lineshape{pointer-events:none;}
+.sa-lineshape .hit{pointer-events:stroke;}
+.sa-shape .sa-tb{position:absolute;}
+.sa-youtube{background:#000;}
+.sa-youtube iframe{width:100%;height:100%;border:0;display:block;}
+.sa-yt-thumb{position:absolute;inset:0;background:#222 center/cover no-repeat;}
+.sa-yt-play{position:absolute;left:50%;top:50%;width:96px;height:66px;margin:-33px 0 0 -48px;background:#f00;border-radius:16px;opacity:.92;}
+.sa-yt-play::after{content:"";position:absolute;left:38px;top:19px;border-style:solid;border-width:14px 0 14px 26px;border-color:transparent transparent transparent #fff;}
+.sa-yt-empty{position:absolute;left:0;right:0;bottom:16px;text-align:center;color:#fff;font-size:22px;}
+.sa-yt-link{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);background:rgba(0,0,0,.75);color:#fff;padding:8px 18px;border-radius:20px;font-size:20px;text-decoration:none;}
+
+/* 穴埋め（文字） */
+.sa-blank{display:inline-block;position:relative;text-indent:0;min-width:var(--blank-minw);text-align:center;color:var(--ans-color);font-weight:var(--ans-weight);text-decoration:var(--ans-deco);text-underline-offset:.15em;}
+.sa-slide.m-present .sa-blank::after,.sa-slide.m-print-blank .sa-blank::after{content:attr(data-num);position:absolute;left:calc(-1 * var(--blank-pad));right:calc(-1 * var(--blank-pad));top:-.08em;bottom:-.08em;background:var(--blank-bg);border:var(--blank-bw) solid var(--blank-border);color:var(--blank-num);font-weight:bold;font-style:normal;text-decoration:none;display:flex;align-items:center;justify-content:center;font-size:.85em;line-height:1;transition:opacity var(--blank-fade) ease;white-space:nowrap;overflow:hidden;}
+.sa-slide.m-present .sa-blank.sa-rev::after{opacity:0;}
+.sa-slide.m-edit .sa-blank,.sa-slide.m-thumb .sa-blank{outline:2px dashed var(--blank-border);outline-offset:1px;}
+.sa-slide.m-edit .sa-blank::before{content:attr(data-num);position:absolute;left:-.2em;top:-1.15em;font-size:.5em;line-height:1;background:var(--blank-border);color:#fff;padding:2px 4px;border-radius:3px;font-weight:bold;text-decoration:none;}
+.sa-slide.m-edit.hide-blanks .sa-blank::after{content:attr(data-num);position:absolute;left:calc(-1 * var(--blank-pad));right:calc(-1 * var(--blank-pad));top:-.08em;bottom:-.08em;background:var(--blank-bg);border:var(--blank-bw) solid var(--blank-border);color:var(--blank-num);display:flex;align-items:center;justify-content:center;font-size:.85em;font-weight:bold;text-decoration:none;}
+
+/* 穴埋め（枠だけの図形） */
+.sa-boxblank{background:var(--blank-bg);border:var(--blank-bw) solid var(--blank-border);display:flex;align-items:center;justify-content:center;transition:opacity var(--blank-fade) ease;}
+.sa-boxblank-num{color:var(--blank-num);font-weight:bold;font-size:28px;line-height:1;}
+.sa-slide.m-present .sa-boxblank.sa-rev{opacity:0;}
+.sa-slide.m-print-answer .sa-boxblank{display:none;}
+.sa-slide.m-edit .sa-boxblank,.sa-slide.m-thumb .sa-boxblank{opacity:.75;border-style:dashed;}
+
+/* 強調表示（アニメーション） */
+.sa-tb>p,.sa-tb>div{transition:opacity var(--fade-dur,.35s) ease;}
+.sa-tb>p.sa-dim,.sa-tb>div.sa-dim{opacity:var(--dim);}
+.sa-tb>p.sa-on,.sa-tb>div.sa-on{opacity:1;}
+.sa-tb>p.sa-hide,.sa-tb>div.sa-hide{opacity:0;}
+/* 要素全体のアニメーション（文字の枠・表・図形・画像）。図形の透明度（要素の opacity）とぶつからないように filter で薄くする */
+.sa-el.sa-anim-el{transition:filter var(--fade-dur,.35s) ease;}
+.sa-el.sa-anim-el.sa-dim{filter:opacity(var(--dim));}
+.sa-el.sa-anim-el.sa-hide{filter:opacity(0);pointer-events:none;}
+.fx-shake{animation:sa-shake var(--fx-dur) ease;}
+.fx-pop{animation:sa-pop var(--fx-dur) ease;transform-origin:left center;}
+.fx-glow{animation:sa-glow calc(var(--fx-dur) * 1.6) ease;}
+.fx-slide{animation:sa-slidein var(--fx-dur) ease;}
+.fx-rise{animation:sa-rise var(--fx-dur) ease;}
+@keyframes sa-shake{0%,100%{transform:translateX(0) rotate(0)}15%{transform:translateX(calc(var(--fx-amp) * -1)) rotate(-.4deg)}30%{transform:translateX(var(--fx-amp)) rotate(.4deg)}45%{transform:translateX(calc(var(--fx-amp) * -.8))}60%{transform:translateX(calc(var(--fx-amp) * .6))}75%{transform:translateX(calc(var(--fx-amp) * -.4))}}
+@keyframes sa-pop{0%{transform:scale(1)}35%{transform:scale(var(--fx-pop,1.045))}100%{transform:scale(1)}}
+@keyframes sa-glow{0%{text-shadow:none}30%{text-shadow:0 0 calc(var(--fx-amp) * 1.6) rgba(255,192,0,.95),0 0 calc(var(--fx-amp) * .5) rgba(255,192,0,.9)}100%{text-shadow:none}}
+@keyframes sa-slidein{0%{transform:translateX(calc(var(--fx-amp) * -6));opacity:.2}100%{transform:translateX(0);opacity:1}}
+@keyframes sa-rise{0%{transform:translateY(calc(var(--fx-amp) * 4));opacity:.2}100%{transform:translateY(0);opacity:1}}
+
+/* クイズ・問題演習の表紙 */
+.sa-quizcard{position:absolute;left:0;top:0;width:1280px;height:720px;overflow:hidden;}
+.sa-quizcard .qc-bg{position:absolute;inset:-40px;background:radial-gradient(circle at 20% 20%,rgba(255,255,255,.2),transparent 40%),radial-gradient(circle at 80% 70%,rgba(110,190,255,.38),transparent 45%),linear-gradient(135deg,#0f2f55 0%,#215F9A 58%,#2e7fc2 100%);animation:qc-drift 12s ease-in-out infinite alternate;}
+@keyframes qc-drift{to{transform:translate(30px,20px) scale(1.05)}}
+.sa-quizcard .qc-in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;font-family:'Meiryo','Hiragino Sans','Yu Gothic',sans-serif;}
+.sa-quizcard .qc-kind{font-size:26px;padding:6px 26px;border:2px solid rgba(255,255,255,.75);border-radius:999px;letter-spacing:.12em;background:rgba(255,255,255,.08);}
+.sa-quizcard .qc-icon{font-size:104px;line-height:1.2;margin:14px 0 4px;animation:qc-bounce 1.8s ease-in-out infinite;}
+@keyframes qc-bounce{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-14px) rotate(4deg)}}
+.sa-quizcard .qc-title{font-size:62px;font-weight:bold;max-width:1120px;line-height:1.25;text-shadow:0 4px 16px rgba(0,0,0,.35);}
+.sa-quizcard .qc-sub{font-size:26px;opacity:.92;margin-top:16px;max-width:1080px;line-height:1.5;white-space:pre-wrap;}
+.sa-quizcard .qc-how{font-size:24px;margin-top:30px;background:rgba(255,255,255,.16);padding:8px 26px;border-radius:12px;}
+/* 受講生のスマホのボタンと同じ呼び名（例：穴埋め②） */
+.sa-quizcard .qc-no{position:absolute;right:28px;top:24px;font:bold 30px/1 'Meiryo','Hiragino Sans','Yu Gothic',sans-serif;color:#3a1a00;background:#FFD166;border-radius:14px;padding:10px 18px;box-shadow:0 4px 14px rgba(0,0,0,.25);}
+.sa-quizcard .qc-no:empty{display:none;}
+/* 投票 */
+.sa-quizcard.vote .qc-bg{background:radial-gradient(circle at 20% 20%,rgba(120,220,200,.35),transparent 40%),radial-gradient(circle at 80% 70%,rgba(255,209,102,.3),transparent 45%),linear-gradient(135deg,#0f4c5c 0%,#1d6f8a 55%,#2a9d8f 100%);}
+.sa-quizcard.vote .qc-icon{font-size:84px;margin:8px 0 0;}
+.sa-quizcard.vote .qc-title{font-size:52px;}
+.sa-quizcard .qc-opts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 14px;max-width:1120px;margin-top:18px;}
+.sa-quizcard .qc-opts:empty{display:none;}
+.sa-quizcard .qc-opts span{font-size:24px;background:rgba(255,255,255,.92);color:#123;border-radius:12px;padding:8px 18px;max-width:520px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.sa-quizcard .qc-opts span.multi{background:#FFD166;color:#3a1a00;font-weight:bold;}
+.sa-quizcard.vote .qc-how{margin-top:22px;}
+/* 番号を付与しない穴埋め：編集画面の小さな札は「番号なし」 */
+.sa-slide.m-edit .sa-blank[data-nonum]::before{content:"番号なし";white-space:nowrap;}

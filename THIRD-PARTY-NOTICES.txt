@@ -1,0 +1,66 @@
+﻿このアプリに含まれる、ほかの方が作ったプログラム
+================================================
+
+1. JSZip v3.10.1（app/lib/jszip.min.js）
+   Copyright (c) 2009-2016 Stuart Knightley, David Duponchel, Franz Buchinger, António Afonso
+   MIT ライセンス（MIT と GPLv3 のどちらかを選べるもののうち、MIT ライセンスで利用しています）
+   https://github.com/Stuk/jszip
+
+   JSZip に含まれる pako
+   Copyright (C) 2014-2017 by Vitaly Puzrin and Andrei Tuputcyn
+   MIT ライセンス
+   https://github.com/nodeca/pako
+
+2. QR Code Generator for JavaScript（app/lib/qrcode.js）
+   Copyright (c) 2009 Kazuhiko Arase
+   MIT ライセンス
+   https://github.com/kazuhikoarase/qrcode-generator
+
+3. PDF.js v3.11.174（app/lib/pdfjs/）
+   PDF の取り込みに使います。
+   Copyright Mozilla Foundation
+   Apache License 2.0（全文：app/lib/pdfjs/LICENSE.txt）
+   https://github.com/mozilla/pdf.js
+
+   PDF.js に含まれる文字の対応表（app/lib/pdfjs/cmaps/）
+   Copyright 1990-2009 Adobe Systems Incorporated
+   BSD 3条項ライセンス（全文：app/lib/pdfjs/cmaps/LICENSE）
+
+   PDF.js に含まれる標準のフォント（app/lib/pdfjs/standard_fonts/）
+   Foxit のフォント：Copyright 2014 PDFium Authors、BSD 3条項ライセンス（全文：standard_fonts/LICENSE_FOXIT）
+   Liberation Sans：Copyright (c) 2012 Red Hat, Inc.、SIL Open Font License 1.1（全文：standard_fonts/LICENSE_LIBERATION）
+
+4. Firebase JavaScript SDK（このアプリには含まれていません）
+   参加者とつなぐ機能を使うときに、Google のサーバー（www.gstatic.com）から読み込みます。
+   Copyright Google LLC
+   Apache License 2.0
+   https://github.com/firebase/firebase-js-sdk
+
+----------------------------------------------------------------
+MIT ライセンス（原文）
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+----------------------------------------------------------------
+商標
+
+・QRコードは、株式会社デンソーウェーブの登録商標です。
+・Google、Google Chrome、Firebase は、Google LLC の商標です。
+・Microsoft、Windows、PowerPoint、Microsoft Edge は、Microsoft Corporation の商標です。
+・そのほか、記載している会社名・製品名は、各社の商標または登録商標です。

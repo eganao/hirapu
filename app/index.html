@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>ひらぷ</title>
+<link rel="icon" type="image/png" sizes="32x32" href="img/hirapu-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="img/hirapu-192.png">
+<link rel="stylesheet" href="css/slide.css">
+<link rel="stylesheet" href="css/present.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<!-- 一覧画面 -->
+<div id="start" class="hidden">
+  <div class="start-head">
+    <h1>作成したスライド一覧</h1>
+    <div class="start-brand" title="ひらぷ（ひらくプレゼンテーション）"><img src="img/hirapu-64.png" alt=""><b>ひらぷ</b><span id="appVer"></span></div>
+  </div>
+  <div class="start-actions">
+    <button class="btn primary" id="btnNew">＋ 新しいスライドを作る</button>
+    <button class="btn" id="btnImport" title="PDF（1ページを1枚のスライドに）か、PowerPoint（.pptx）のファイルを取り込みます">PDF・PPTXを取り込む</button>
+    <button class="btn" id="btnOpenRoot">保存フォルダを開く</button>
+    <button class="btn" id="btnDataDir">保存フォルダを変更する</button>
+    <button class="btn" id="btnCleanAssets">使っていない画像・動画を片付ける</button>
+    <button class="btn" id="btnHelp">使い方</button>
+    <input type="file" id="importFile" accept=".pptx,.pdf,application/pdf" class="hidden">
+  </div>
+  <div id="projList" class="proj-list"></div>
+</div>
+
+<!-- 編集画面 -->
+<div id="editor" class="hidden">
+  <div class="topbar">
+    <button class="tb" id="tbHome" title="一覧に戻る">≡ 一覧</button>
+    <span class="title" id="tbTitle"></span>
+    <span class="sep"></span>
+    <button class="tb" id="tbUndo" title="元に戻す（Ctrl+Z）">↶</button>
+    <button class="tb" id="tbRedo" title="やり直し（Ctrl+Y）">↷</button>
+    <span class="sep"></span>
+    <button class="tb" data-ins="bullets" title="箇条書きの枠（Tabでレベルを下げる、Shift+Tabで上げる）">☰ 箇条書き</button>
+    <button class="tb" data-ins="text" title="文字を入れる枠">Ａ 文字</button>
+    <button class="tb" data-ins="table">▦ 表</button>
+    <button class="tb" data-ins="shape">◻ 図形</button>
+    <button class="tb" data-ins="boxblank" title="図や表の一部を隠す、番号付きの穴埋め枠">⬚ 穴埋め枠</button>
+    <button class="tb" data-ins="youtube">▶ YouTube</button>
+    <button class="tb" data-ins="image">🖼 画像・動画</button>
+    <span class="sep"></span>
+    <button class="tb" id="tbDesign">デザインの設定</button>
+    <button class="tb" id="tbBullets">箇条書きの設定</button>
+    <button class="tb" id="tbAnim">アニメーションの設定</button>
+    <span class="sep"></span>
+    <button class="tb" id="tbPdf">PDF出力</button>
+    <button class="tb" id="tbPptx">PowerPoint出力</button>
+    <button class="tb" id="tbExport">HTML書き出し</button>
+    <button class="tb" id="tbFolder" title="このスライドの保存フォルダを開く">📁</button>
+    <button class="tb" id="tbHelp2">？</button>
+    <span class="savestate" id="saveState"></span>
+    <button class="tb live" id="tbLive" title="参加者のスマホとつなぐ（QRコード・チャット・リアクション・記録）">📱 参加者とつなぐ</button>
+    <button class="tb go" id="tbPlayHere" title="選んでいるスライドから全画面表示（Shift+F5）">▶ ここから</button>
+    <button class="tb go" id="tbPlayTop" title="最初から全画面表示（F5）">▶ 最初から</button>
+  </div>
+  <div class="fmtbar" id="fmtbar"></div>
+  <div class="main">
+    <div class="slides">
+      <div class="selbar" id="slideSelBar" style="display:none"></div>
+      <div class="list" id="slideList"></div>
+      <div class="adds">
+        <button class="btn" data-add="body">＋ 本文</button>
+        <button class="btn" data-add="section">＋ 中表紙</button>
+        <button class="btn" data-add="cover">＋ 表紙</button>
+        <button class="btn" data-add="quiz" title="スライドとスライドのあいだに、参加者がスマホで答える問題演習（穴埋め・4択クイズ・記述）を入れます">＋ クイズ</button>
+        <button class="btn" data-add="vote" title="参加者がスマホで選んで投票するスライドを入れます（選択肢はいくつでも。1つだけ選ぶ・いくつでも選ぶ、のどちらにもできます）">＋ 投票</button>
+      </div>
+    </div>
+    <div class="canvas-wrap" id="canvasWrap">
+      <div id="canvasBox"></div>
+      <div class="edit-hint" id="editHint"></div>
+    </div>
+    <div class="props" id="props"></div>
+  </div>
+</div>
+
+<input type="file" id="imgFile" accept="image/*,video/*" multiple class="hidden">
+<input type="file" id="imgReplace" accept="image/*" class="hidden">
+<div id="print-area"></div>
+
+<script src="lib/jszip.min.js"></script>
+<script src="js/core.js"></script>
+<script src="js/render.js"></script>
+<script src="js/present.js"></script>
+<script src="js/present-tools.js"></script>
+<script src="js/present-subtitle.js"></script>
+<script src="js/api.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/editor.js"></script>
+<script src="js/editor-canvas.js"></script>
+<script src="js/editor-table.js"></script>
+<script src="js/editor-fields.js"></script>
+<script src="js/editor-text.js"></script>
+<script src="js/editor-panel.js"></script>
+<script src="js/editor-events.js"></script>
+<script src="js/dialogs.js"></script>
+<script src="js/export.js"></script>
+<script src="js/pptx-export.js"></script>
+<script src="lib/qrcode.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/fb.js"></script>
+<script src="js/live.js"></script>
+<script src="js/live-present.js"></script>
+<script src="js/live-dialog.js"></script>
+<script src="js/quiz.js"></script>
+<script src="js/quiz-edit.js"></script>
+<script src="js/quiz-present.js"></script>
+<script src="js/pptx-import.js"></script>
+<script src="js/pdf-import.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
