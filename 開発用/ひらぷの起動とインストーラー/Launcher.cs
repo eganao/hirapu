@@ -29,8 +29,8 @@ using Microsoft.Win32;
 [assembly: AssemblyProduct("ひらぷ")]
 [assembly: AssemblyCompany("江上直樹")]
 [assembly: AssemblyCopyright("Copyright (c) 2026 江上直樹（CC BY-NC 4.0）")]
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.0.1.0")]
+[assembly: AssemblyFileVersion("1.0.1.0")]
 
 namespace Hirapu
 {
@@ -150,7 +150,7 @@ namespace Hirapu
         {
             root = AppDomain.CurrentDomain.BaseDirectory.TrimEnd('\\');
             Log.Open();
-            Log.Write("ひらぷ 1.0 を起動します：" + root);
+            Log.Write("ひらぷ 1.0.1 を起動します：" + root);
             profileDir = Path.Combine(Log.Dir, "browser");
             portFile = Path.Combine(Log.Dir, "port-" + Process.GetCurrentProcess().Id + ".txt");
 

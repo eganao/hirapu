@@ -5,7 +5,7 @@
   var M = SA.main = {};
   /* アプリの名前と版（一覧画面の右上と「使い方」に出す） */
   SA.APP_NAME = 'ひらぷ';
-  SA.APP_VERSION = '1.0';
+  SA.APP_VERSION = '1.0.1';
   var projects = [];
 
   function $(id) { return document.getElementById(id); }

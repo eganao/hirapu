@@ -1,4 +1,4 @@
-﻿// ひらぷ：インストーラー（hirapu-1.0-setup.exe）とアンインストーラー（hirapu-uninstall.exe /uninstall）
+﻿// ひらぷ：インストーラー（hirapu-<版>-setup.exe）とアンインストーラー（hirapu-uninstall.exe /uninstall）
 //
 //   ・管理者の権限はいらない（このユーザーだけに入れる：%LOCALAPPDATA%\Programs\hirapu）
 //   ・保存フォルダ（はじめは ドキュメント\ひらぷ）を選んでもらい、アプリの「保存先.json」に書く
@@ -28,15 +28,15 @@ using Microsoft.Win32;
 [assembly: AssemblyProduct("ひらぷ")]
 [assembly: AssemblyCompany("江上直樹")]
 [assembly: AssemblyCopyright("Copyright (c) 2026 江上直樹（CC BY-NC 4.0）")]
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.0.1.0")]
+[assembly: AssemblyFileVersion("1.0.1.0")]
 
 namespace HirapuSetup
 {
     static class Info
     {
         public const string Name = "ひらぷ";
-        public const string Version = "1.0";
+        public const string Version = "1.0.1";
         public const string Publisher = "江上直樹";
         public const string Url = "https://eganao.static.jp/hirapu/";
         public const string ZipTop = "ひらぷ/";

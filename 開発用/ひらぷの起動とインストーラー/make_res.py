@@ -4,14 +4,14 @@
 #   C# のコンパイラ（csc /win32res: または mcs -win32res:）で .exe に入れる
 import struct, sys
 
-VERSION = (1, 0, 0, 0)
+VERSION = (1, 0, 1, 0)
 COMPANY = '江上直樹'
 PRODUCT = 'ひらぷ'
 COPYRIGHT = 'Copyright (c) 2026 江上直樹（CC BY-NC 4.0）'
 
 MANIFEST = '''<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
-  <assemblyIdentity version="1.0.0.0" name="hirapu.app" type="win32"/>
+  <assemblyIdentity version="1.0.1.0" name="hirapu.app" type="win32"/>
   <trustInfo xmlns="urn:schemas-microsoft-com:asm.v3">
     <security>
       <requestedPrivileges>
@@ -92,7 +92,7 @@ def version_info(desc, filename):
         vs_string('LegalCopyright', COPYRIGHT),
         vs_string('OriginalFilename', filename),
         vs_string('ProductName', PRODUCT),
-        vs_string('ProductVersion', '1.0'),
+        vs_string('ProductVersion', '%d.%d.%d' % VERSION[:3]),
     ]
     table = vs_node('041104b0', b'', 1, strings, 0)
     sfi = vs_node('StringFileInfo', b'', 1, [table], 0)

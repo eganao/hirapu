@@ -24,9 +24,11 @@ def compiler():
     base = ['mcs', '-nostdlib', '-noconfig', '-codepage:utf8'] + ['-r:' + os.path.join(ref, n + '.dll') for n in ('mscorlib', 'System', 'System.Core')]
     return base, '-'
 
-def build(src, res, out, refs):
+def build(src, res, out, refs, asm):
     cmd, o = compiler()
-    tmp = os.path.join(here, '_build.exe')
+    # できる .exe の中の名前（アセンブリ名）は asm にする（いったん _build フォルダに作ってから移す）
+    os.makedirs(os.path.join(here, '_build'), exist_ok=True)
+    tmp = os.path.join(here, '_build', asm + '.exe')
     args = cmd + [o + 'langversion:5', o + 'target:winexe', o + 'platform:anycpu', o + 'optimize+',
                   o + 'win32res:' + os.path.join(here, res), o + 'resource:' + os.path.join(here, 'hirapu.ico') + ',hirapu.ico',
                   o + 'out:' + tmp]
@@ -36,13 +38,14 @@ def build(src, res, out, refs):
     print(' '.join(args))
     subprocess.check_call(args)
     shutil.move(tmp, out)
+    shutil.rmtree(os.path.join(here, '_build'), ignore_errors=True)
     print('できました：', out, os.path.getsize(out), 'bytes')
 
 os.chdir(here)
 make_res.build('hirapu.ico', 'launcher.res', 'ひらぷ', 'ひらぷ.exe')
 make_res.build('hirapu.ico', 'setup.res', 'ひらぷ インストーラー', 'hirapu-setup.exe')
 build('Launcher.cs', 'launcher.res', os.path.join(root, 'ひらぷ.exe'),
-      ['System.Windows.Forms.dll', 'System.Drawing.dll', 'System.Management.dll'])
+      ['System.Windows.Forms.dll', 'System.Drawing.dll', 'System.Management.dll'], 'hirapu')
 build('Setup.cs', 'setup.res', os.path.join(here, 'hirapu-setup-stub.exe'),
-      ['System.Windows.Forms.dll', 'System.Drawing.dll', 'System.Web.Extensions.dll'])
+      ['System.Windows.Forms.dll', 'System.Drawing.dll', 'System.Web.Extensions.dll'], 'hirapu-setup')
 shutil.copyfile(os.path.join(here, 'hirapu.ico'), os.path.join(root, 'hirapu.ico'))

@@ -12,6 +12,7 @@
     var bar = $('fmtbar');
     if (!E.p) return;
     bar.innerHTML = '';
+    E._fmtBtns = null;
     if (E.selField && E.selField !== 'pagenum') { fieldFmtbar(bar, E.selField); return; }
     var targets = EI.textTargets();
     var on = targets.length > 0;
@@ -38,14 +39,16 @@
     fb('Ａ<small>+</small>', '', function () { E.bumpFontSize(2); }, 'fsup');
     fb('Ａ<small>-</small>', '', function () { E.bumpFontSize(-2); }, 'fsdown');
     bar.appendChild(h('span', { class: 'sep', style: { width: '1px', height: '20px', background: '#d9dde5', margin: '0 4px' } }));
-    fb('<b>B</b>', '太字（Ctrl+B）', function () { E.exec('bold'); });
-    fb('<i>I</i>', '斜体（Ctrl+I）', function () { E.exec('italic'); });
-    fb('<u>U</u>', '下線（Ctrl+U）', function () { E.exec('underline'); });
+    var bB = fb('<b>B</b>', '太字（Ctrl+B）', function () { E.exec('bold'); });
+    var bI = fb('<i>I</i>', '斜体（Ctrl+I）', function () { E.exec('italic'); });
+    var bU = fb('<u>U</u>', '下線（Ctrl+U）', function () { E.exec('underline'); });
     // 色
-    bar.appendChild(colorSwatches(E.palette(), {
+    var sws = colorSwatches(E.palette(), {
       pick: function (c) { E.exec('foreColor', c); }, current: E.lastColor, remember: function (c) { E.lastColor = c; },
       keepFocus: true, disabled: !on
-    }));
+    });
+    bar.appendChild(sws);
+    E._fmtBtns = { b: bB, i: bI, u: bU, sws: sws };
     fb('<span style="background:#FFF2CC;padding:0 3px">蛍光</span>', '蛍光ペン', function () { E.exec('hiliteColor', '#FFF2CC'); });
     fb('<span style="font-size:11px">消</span>', '蛍光ペンを消す', function () { E.exec('hiliteColor', 'transparent'); });
     bar.appendChild(h('span', { class: 'sep', style: { width: '1px', height: '20px', background: '#d9dde5', margin: '0 4px' } }));
@@ -71,8 +74,35 @@
     hb.addEventListener('mousedown', function (e) { e.preventDefault(); });
     hb.addEventListener('click', function () { E.toggleHideBlanks(); });
     bar.appendChild(hb);
+    if (on) setTimeout(updateFmtState, 0);   // 描き直した画面の文字から調べる
   }
   E.renderFmtbar = renderFmtbar;
+
+  /* 選んでいる文字の書式に合わせて、上のバーの B・I・U と色のボタンを「オン」の見た目にする
+     （太字・斜体・下線のときはボタンを押した形に、色は同じ色のボタンに枠を付ける。候補にない色なら「ほかの色」のボタンをオンにして、その色を出す） */
+  function updateFmtState() {
+    var r = E._fmtBtns;
+    if (!r || !document.body.contains(r.b)) return;
+    var st = r.b.disabled ? null : E.textState();
+    function mark(b, v) { b.classList.toggle('on', !!v); b.setAttribute('aria-pressed', v ? 'true' : 'false'); }
+    mark(r.b, st && st.bold); mark(r.i, st && st.italic); mark(r.u, st && st.underline);
+    markColor(r.sws, st && st.color);
+  }
+  E.updateFmtState = updateFmtState;
+  function markColor(sws, color) {
+    var c = color ? String(color).toUpperCase() : '', hit = false;
+    sws.querySelectorAll('.sw').forEach(function (b) {
+      var v = !!c && b.getAttribute('data-c') === c;
+      if (v) hit = true;
+      b.classList.toggle('on', v);
+    });
+    var cpb = sws.querySelector('.colorpick-btn');
+    if (!cpb) return;
+    var other = !!c && !hit;
+    cpb.classList.toggle('on', other);
+    cpb.querySelector('i').style.background = other ? c : (sws._current || '#E97132');
+    cpb.title = other ? '選んでいる文字の色（' + c + '）。ほかの色を選ぶ（好きな色を指定できます）' : 'ほかの色を選ぶ（好きな色を指定できます）';
+  }
   /* 上のバーの文字の色の候補（右のパネルの色選びにも出す）
      文字の色・#C04F15・#E97132・赤・青・目次の薄い青・緑・灰・白 */
   UI.paletteProvider = function () { return E.p ? E.palette() : []; };
@@ -203,7 +233,7 @@
     var sws = h('span', { class: 'swatches', title: '文字の色' });
     function noBlur(b) { if (o.keepFocus) b.addEventListener('mousedown', function (e) { e.preventDefault(); }); }
     colors.forEach(function (c) {
-      var s = h('button', { class: 'sw', style: { background: c }, title: c });
+      var s = h('button', { class: 'sw', style: { background: c }, title: c, 'data-c': (UI.toHex(c) || c).toUpperCase() });
       noBlur(s);
       s.addEventListener('click', function () { o.pick(c); });
       if (o.disabled) s.disabled = true;
@@ -213,7 +243,8 @@
     var cp = h('input', { type: 'color', class: 'colorpick-hidden', value: cur, tabindex: -1 });
     var cpb = h('button', { class: 'fb colorpick-btn', title: 'ほかの色を選ぶ（好きな色を指定できます）', html: '<span>Ａ</span><i></i>🎨' });
     cpb.querySelector('i').style.background = cur;
-    cp.addEventListener('input', function () { if (o.remember) o.remember(cp.value); cpb.querySelector('i').style.background = cp.value; });
+    sws._current = cur;
+    cp.addEventListener('input', function () { if (o.remember) o.remember(cp.value); sws._current = cp.value; cpb.querySelector('i').style.background = cp.value; });
     cp.addEventListener('change', function () { if (o.remember) o.remember(cp.value); o.pick(cp.value); });
     noBlur(cpb);
     cpb.addEventListener('click', function () { try { if (cp.showPicker) { cp.showPicker(); return; } } catch (err) { /* 古いブラウザー */ } cp.click(); });
@@ -236,6 +267,7 @@
       b.addEventListener('mousedown', function (e) { e.preventDefault(); });
       b.addEventListener('click', fn);
       bar.appendChild(b);
+      return b;
     }
     function set(k, v) { o[k] = v; E.commit(); }
     var fontSel = UI.fontSelect(o.font || '', function (v) { set('font', v); }, true);
@@ -247,11 +279,14 @@
     bar.appendChild(size);
     fb('Ａ<small>+</small>', '', function () { set('size', o.size + 2); });
     fb('Ａ<small>-</small>', '', function () { set('size', Math.max(6, o.size - 2)); });
-    fb('<b>B</b>', '太字', function () { set('bold', !o.bold); });
+    var bB = fb('<b>B</b>', '太字', function () { set('bold', !o.bold); });
+    bB.classList.toggle('on', !!o.bold); bB.setAttribute('aria-pressed', o.bold ? 'true' : 'false');
     var d = E.p.design.colors;
-    bar.appendChild(colorSwatches(uniqueColors([d.main].concat(E.palette())), {
+    var fsw = colorSwatches(uniqueColors([d.main].concat(E.palette())), {
       pick: function (c) { set('color', c); }, current: UI.toHex(o.color || fs.fallback) || '#000000'
-    }));
+    });
+    bar.appendChild(fsw);
+    markColor(fsw, UI.toHex(o.color || fs.fallback));
     if (fs.alignObj) {
       fb('⇤', '左揃え', function () { fs.alignObj.align = 'left'; E.commit(); });
       fb('≡', '中央揃え', function () { fs.alignObj.align = 'center'; E.commit(); });

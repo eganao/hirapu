@@ -569,7 +569,94 @@
       if (!Array.prototype.some.call(fs.options, function (o) { return o.value === name; })) fs.insertBefore(h('option', { value: name, text: name }), fs.lastChild);
       fs.value = name;
     }
+    if (E.updateFmtState) E.updateFmtState();
   }
+  E.updateFmtValuesSoon = function () { clearTimeout(fmtValT); fmtValT = setTimeout(updateFmtValues, 80); };
+  // Ctrl+B などで書式だけが変わったとき（選んでいる範囲は変わらない）も、上のバーのボタンを合わせる
+  document.addEventListener('input', function (e) {
+    var root = editRoot();
+    if (root && e.target && (e.target === root || root.contains(e.target))) E.updateFmtValuesSoon();
+  }, true);
+
+  /* ---------- 選んでいる文字の書式（太字・斜体・下線・色） ----------
+     上のバーの B・I・U と色のボタンを「オン」に見せるために使う
+     ・文字を編集しているとき：選んでいる範囲の文字（カーソルだけのときは、そこで次に打つ文字の書式）
+     ・要素を選んでいるとき：その要素（表でセルを選んでいるときは、そのセル）の文字ぜんぶ
+     ぜんぶの文字がそうなっているときだけ「オン」。色は、ぜんぶ同じ色のときだけ返す
+     穴埋めの答えの書式（「デザインの設定」で決める色・太字・下線）は数えない */
+  function styleNode(t) {
+    var p = t.parentNode;
+    if (p && p.nodeType === 1 && p.classList.contains('sa-blank') && p.parentNode) return p.parentNode;
+    return p;
+  }
+  function underlined(n, stop) {
+    for (var x = n; x && x.nodeType === 1; x = x.parentNode) {
+      if (!x.classList.contains('sa-blank')) {
+        var d = getComputedStyle(x);
+        if (/underline/.test(d.textDecorationLine || d.textDecoration || '')) return true;
+      }
+      if (x === stop) break;
+    }
+    return false;
+  }
+  function collectText(box, range, out) {
+    var w = document.createTreeWalker(box, NodeFilter.SHOW_TEXT, null);
+    while (w.nextNode()) {
+      var t = w.currentNode, v = t.nodeValue;
+      if (range) {
+        if (!range.intersectsNode(t)) continue;
+        var a = t === range.startContainer ? range.startOffset : 0;
+        var b = t === range.endContainer ? range.endOffset : v.length;
+        v = v.slice(a, b);
+      }
+      if (v.replace(/[\s\u00a0\u200b]/g, '')) out.push({ t: t, box: box });
+    }
+  }
+  E.textState = function () {
+    var list = [], root = editRoot();
+    if (root) {
+      var r = E.savedRange;
+      if (!r || !root.contains(r.commonAncestorContainer)) return null;
+      if (r.collapsed) {
+        var n = r.startContainer.nodeType === 3 ? r.startContainer.parentNode : r.startContainer;
+        var inBlank = n && n.closest && n.closest('.sa-blank');
+        var sel = window.getSelection();
+        if (!inBlank && sel.rangeCount && root.contains(sel.anchorNode)) {
+          try {
+            return { bold: document.queryCommandState('bold'), italic: document.queryCommandState('italic'),
+              underline: document.queryCommandState('underline'), color: UI.toHex(document.queryCommandValue('foreColor')) || null };
+          } catch (err) { /* 下で調べる */ }
+        }
+        if (!n) return null;
+        var src = inBlank && inBlank.parentNode ? inBlank.parentNode : n, cs = getComputedStyle(src);
+        return { bold: parseInt(cs.fontWeight, 10) >= 600, italic: /italic|oblique/.test(cs.fontStyle), underline: underlined(src, root), color: UI.toHex(cs.color) || null };
+      }
+      collectText(root, r, list);
+    } else if (!E.editing) {
+      var cel = EI.cellSelEl && EI.cellSelEl();
+      if (cel) {
+        var d0 = $('canvasBox').querySelector('.sa-el[data-id="' + cel.id + '"]');
+        if (d0) EI.selCells().forEach(function (x) { var c = d0.querySelector('td[data-r="' + x.r + '"][data-c="' + x.c + '"] .sa-cell'); if (c) collectText(c, null, list); });
+      } else {
+        textTargets().forEach(function (el) {
+          var d = $('canvasBox').querySelector('.sa-el[data-id="' + el.id + '"]');
+          if (d) d.querySelectorAll('.sa-tb, .sa-cell').forEach(function (b) { collectText(b, null, list); });
+        });
+      }
+    }
+    if (!list.length) return null;
+    var st = { bold: true, italic: true, underline: true, color: undefined };
+    list.forEach(function (x) {
+      var src = styleNode(x.t), cs = getComputedStyle(src);
+      if (!(parseInt(cs.fontWeight, 10) >= 600)) st.bold = false;
+      if (!/italic|oblique/.test(cs.fontStyle)) st.italic = false;
+      if (st.underline && !underlined(src, x.box)) st.underline = false;
+      var c = (UI.toHex(cs.color) || '').toUpperCase();
+      if (st.color === undefined) st.color = c; else if (st.color !== c) st.color = null;
+    });
+    if (!st.color) st.color = null;
+    return st;
+  };
   /* 文字の書体の名前（画面での実際の書体から、一覧の名前を探す） */
   function fontNameOf(fam) {
     var norm = function (s) { return String(s || '').replace(/["']/g, '').replace(/\s*,\s*/g, ',').trim().toLowerCase(); };
@@ -658,6 +745,7 @@
     syncEditing();
     E.scheduleSave();
     EI.renderThumbsSoon();
+    E.updateFmtValuesSoon();
   }
 
   E.setFontSize = function (px) {
